@@ -1,0 +1,201 @@
+[gd_scene format=3 uid="uid://je3conyyr0vx"]
+
+[ext_resource type="Script" uid="uid://by6ex7cwpuemk" path="res://Scripts/world/world3d.gd" id="1_world3d"]
+[ext_resource type="PackedScene" uid="uid://i63t2oqyr0vs" path="res://Scenes/character/player3d.tscn" id="2_player3d"]
+[ext_resource type="PackedScene" uid="uid://iwxounyyr0vt" path="res://Scenes/character/NPC_Guard3d.tscn" id="3_guard3d"]
+[ext_resource type="PackedScene" uid="uid://i3hcfryyr0vu" path="res://Scenes/character/NPC_Merchant3d.tscn" id="4_merchant3d"]
+[ext_resource type="PackedScene" uid="uid://ir67gssyr0vv" path="res://Scenes/character/NPC_Bandit3d.tscn" id="5_bandit3d"]
+[ext_resource type="PackedScene" uid="uid://ix3fvoyyr0vw" path="res://Scenes/world/house3d.tscn" id="6_house3d"]
+[ext_resource type="PackedScene" uid="uid://b3dshop000007" path="res://Scenes/world/merchant_shop3d.tscn" id="7_shop3d"]
+[ext_resource type="PackedScene" uid="uid://b3dl4b000012" path="res://Scenes/world/lab3d.tscn" id="8_lab3d"]
+[ext_resource type="PackedScene" uid="uid://b3dt3rm000011" path="res://Scenes/world/terminal3d.tscn" id="9_terminal3d"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.06, 0.18, 0.65, 1)
+sky_horizon_color = Color(0.48, 0.72, 0.94, 1)
+sky_energy_multiplier = 1.3
+ground_bottom_color = Color(0.1, 0.2, 0.08, 1)
+ground_horizon_color = Color(0.46, 0.55, 0.4, 1)
+sun_angle_max = 100.0
+sun_curve = 0.065
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.9, 1, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+tonemap_exposure = 1.05
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 1.8
+ssao_light_affect = 0.4
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.7
+glow_bloom = 0.25
+glow_blend_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.82, 0.72, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.007
+fog_aerial_perspective = 0.25
+fog_sky_affect = 0.35
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.15
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(120, 120)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.24, 0.46, 0.17, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(120, 0.2, 120)
+
+[sub_resource type="NavigationMesh" id="NavMesh_world"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_path_ns"]
+size = Vector3(2.5, 0.06, 30)
+
+[sub_resource type="StandardMaterial3D" id="Mat_path"]
+albedo_color = Color(0.62, 0.54, 0.4, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_path_ew"]
+size = Vector3(34, 0.06, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_path_shop"]
+size = Vector3(10, 0.06, 2.5)
+
+[sub_resource type="Shader" id="Shader_vignette"]
+code = "shader_type canvas_item;
+
+void fragment() {
+	vec2 uv = UV;
+	float v = uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
+	v = clamp(pow(16.0 * v, 0.5), 0.0, 1.0);
+	COLOR = vec4(0.0, 0.0, 0.0, (1.0 - v) * 0.5);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_vignette"]
+shader = SubResource("Shader_vignette")
+
+[node name="World3D" type="Node3D" unique_id=714197408]
+script = ExtResource("1_world3d")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=59411488]
+environment = SubResource("Env_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=456592727]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
+light_color = Color(1, 0.95, 0.82, 1)
+light_energy = 1.6
+shadow_enabled = true
+shadow_bias = 0.06
+shadow_blur = 3.0
+directional_shadow_fade_start = 0.9
+directional_shadow_max_distance = 80.0
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=2013330762]
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Ground" unique_id=217466959]
+mesh = SubResource("PlaneMesh_ground")
+surface_material_override/0 = SubResource("Mat_ground")
+
+[node name="GroundCollision" type="CollisionShape3D" parent="Ground" unique_id=272298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1829054958]
+navigation_mesh = SubResource("NavMesh_world")
+
+[node name="PathMain" type="MeshInstance3D" parent="." unique_id=409955805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -8)
+mesh = SubResource("BoxMesh_path_ns")
+surface_material_override/0 = SubResource("Mat_path")
+
+[node name="PathBranch" type="MeshInstance3D" parent="." unique_id=1495945491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -10)
+mesh = SubResource("BoxMesh_path_ew")
+surface_material_override/0 = SubResource("Mat_path")
+
+[node name="PathToShop" type="MeshInstance3D" parent="." unique_id=1404456675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.03, -2)
+mesh = SubResource("BoxMesh_path_shop")
+surface_material_override/0 = SubResource("Mat_path")
+
+[node name="House1" parent="." unique_id=1732636203 instance=ExtResource("6_house3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -16)
+
+[node name="House2" parent="." unique_id=1482376563 instance=ExtResource("6_house3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -16)
+
+[node name="House3" parent="." unique_id=1069022551 instance=ExtResource("6_house3d")]
+transform = Transform3D(-3.6199901e-06, 0, 1, 0, 1, 0, -1, 0, -3.6199901e-06, -16, 0, 10)
+
+[node name="MerchantShop" parent="." unique_id=338608175 instance=ExtResource("7_shop3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -1)
+
+[node name="PatrolA" type="Marker3D" parent="." unique_id=527964531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -6)
+
+[node name="PatrolB" type="Marker3D" parent="." unique_id=1008796552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -22)
+
+[node name="PatrolC" type="Marker3D" parent="." unique_id=2112723508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -14)
+
+[node name="PatrolD" type="Marker3D" parent="." unique_id=957751247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+
+[node name="Guard" parent="." unique_id=1735868840 instance=ExtResource("3_guard3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.05, -8)
+patrol_targets = Array[NodePath]([NodePath("../PatrolA"), NodePath("../PatrolB"), NodePath("../PatrolC"), NodePath("../PatrolD")])
+
+[node name="Merchant" parent="." unique_id=1415727170 instance=ExtResource("4_merchant3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.05, -2.8)
+stall_home = Vector3(-11, 0, -2.8)
+
+[node name="WildernessPatrolA" type="Marker3D" parent="." unique_id=264298688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 10)
+
+[node name="WildernessPatrolB" type="Marker3D" parent="." unique_id=699430656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 24)
+
+[node name="WildernessPatrolC" type="Marker3D" parent="." unique_id=1094474905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 30)
+
+[node name="WildernessPatrolD" type="Marker3D" parent="." unique_id=1763099233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 18)
+
+[node name="Bandit" parent="." unique_id=470325586 instance=ExtResource("5_bandit3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.05, 16)
+patrol_targets = Array[NodePath]([NodePath("../WildernessPatrolA"), NodePath("../WildernessPatrolB"), NodePath("../WildernessPatrolC"), NodePath("../WildernessPatrolD")])
+
+[node name="Player" parent="." unique_id=2100537462 instance=ExtResource("2_player3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Lab" parent="." unique_id=2103243453 instance=ExtResource("8_lab3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+
+[node name="Terminal" parent="." unique_id=820778840 instance=ExtResource("9_terminal3d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
+
+[node name="Vignette" type="CanvasLayer" parent="." unique_id=764677166]
+layer = 5
+
+[node name="VignetteRect" type="ColorRect" parent="Vignette" unique_id=851300432]
+material = SubResource("ShaderMat_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
